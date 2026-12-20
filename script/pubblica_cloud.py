@@ -61,9 +61,10 @@ def contenitore(uid, post):
     """Prepara su Instagram il contenuto e restituisce gli id da pubblicare (le storie ne hanno uno per schermata)."""
     url = lambda nome: f"{RAW}/coda/{urllib.parse.quote(post['codice'])}/{nome}"
     if post["tipo"] == "storie":
-        schermate = [ig(f"{uid}/media", {"media_type": "STORIES", "image_url": url(nome)}, metodo="POST")["id"]
+        schermate = [ig(f"{uid}/media", {"media_type": "STORIES", "video_url" if nome.endswith(".mp4") else "image_url": url(nome)},
+                        metodo="POST")["id"]
                      for nome in post["schermate"]]
-        aspetta(schermate[-1])
+        aspetta(schermate[-1], minuti=20 if post["schermate"][-1].endswith(".mp4") else 10)
         return schermate
     if post["tipo"] == "reel":
         c = ig(f"{uid}/media", {"media_type": "REELS", "video_url": url(post["video"]), "cover_url": url(post["copertina"]),
